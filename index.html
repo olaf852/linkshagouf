@@ -2,19 +2,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>linkshagouf</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@700;800&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#1AA8D3;--navy:#0B2540;--cloud:#F3F8FB;--yellow:#FFC83D;--sky:#BDE9F7}
-*{box-sizing:border-box}body{margin:0;background:var(--cloud);color:var(--navy);font:16px/1.7 Cairo,sans-serif}
-h1,h2,h3{font-family:'Baloo Bhaijaan 2',sans-serif;line-height:1.25;margin:.4em 0}
-header{background:var(--navy);color:#fff;text-align:center;padding:20px}header img{width:110px}
-main{max-width:720px;margin:auto;padding:16px}
-section{background:#fff;border:2px solid var(--sky);border-radius:20px;padding:16px;margin:16px 0}
-input,textarea{width:100%;font:inherit;padding:8px;margin:4px 0;border:2px solid var(--sky);border-radius:10px}
-button{font:700 16px 'Baloo Bhaijaan 2';background:var(--yellow);color:var(--navy);border:0;border-radius:99px;padding:6px 16px;margin:4px;cursor:pointer}
-button.on{background:var(--blue)}button:focus-visible{outline:3px solid var(--navy)}
-.av{width:64px;height:64px;border-radius:50%;object-fit:cover}
-iframe,.shot{width:100%;max-width:504px;border:0;display:block;margin:auto}iframe{height:560px}
-.podium{display:flex;align-items:flex-end;gap:8px;text-align:center}
-.podium>div{flex:1;border-radius:16px 16px 0 0;padding:8px;min-width:0}
+:root{--blue:#1AA8D3;--navy:#0B2540;--cloud:#F3F8FB;--yellow:#FFC83D;--sky:#BDE9F7;--pink:#FF6F91}
+*{box-sizing:border-box}body{margin:0;background:var(--cloud);color:var(--navy);font:15px/1.7 Cairo,sans-serif}
+h1,h2,h3,button,.brand{font-family:'Baloo Bhaijaan 2',sans-serif;line-height:1.3;margin:.3em 0}a{color:#0D8AB8}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--sky)}
+.bar{max-width:520px;margin:auto;display:flex;align-items:center;gap:4px;padding:6px 10px}.brand{font-size:22px;font-weight:800;margin-inline-end:auto}
+main{max-width:520px;margin:auto;padding:10px 10px 40px}
+button{font-weight:700;font-size:15px;background:var(--cloud);color:var(--navy);border:0;border-radius:10px;padding:6px 12px;cursor:pointer}
+button.cta{background:var(--yellow)}button.on{background:var(--blue);color:#fff}button:focus-visible{outline:3px solid var(--blue)}
+.card{background:#fff;border:1px solid var(--sky);border-radius:14px;margin:14px 0;overflow:hidden}.pad{padding:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--sky);display:inline-grid;place-items:center;font-weight:800;flex:none}
+.big{width:86px;height:86px;font-size:30px}
+.ring{display:inline-block;padding:3px;border-radius:50%;background:conic-gradient(var(--yellow),var(--pink),var(--blue),var(--yellow));line-height:0}.ring .av{border:3px solid #fff;line-height:42px}.ring .big{line-height:80px}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:6px 0}.stories button{background:none;padding:0;width:72px;flex:none;font-size:13px;white-space:nowrap;overflow:hidden}
+iframe,.shot{width:100%;border:0;display:block}iframe{height:560px}
+input{width:100%;font:inherit;padding:10px;margin:5px 0;border:1px solid var(--sky);border-radius:10px;background:var(--cloud)}
+.login{min-height:100vh;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.login img{width:150px}.login button{font-size:19px;padding:10px 28px;margin-top:18px}
+.podium{display:flex;align-items:flex-end;gap:8px;text-align:center}.podium>div{flex:1;min-width:0;border-radius:14px 14px 0 0;padding:8px}
 </style></head><body><div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -24,80 +30,97 @@ iframe,.shot{width:100%;max-width:504px;border:0;display:block;margin:auto}ifram
 <script src="config.js"></script>
 <script type="text/babel">
 const {useState,useEffect}=React;
-const db=CONFIG.url?supabase.createClient(CONFIG.url,CONFIG.key):null;
-const CATS={post:'أفضل بوست',idea:'أفضل فكرة برمجية',heart:'أقرب بوست للقلب',hook:'أفضل بداية',avatar:'أفضل صورة عرض'};
+const db=supabase.createClient(CONFIG.url,CONFIG.key);
+const CATS={post:'🏆 أفضل بوست',idea:'💡 أفضل فكرة',heart:'❤️ قريب لقلبي',hook:'🎣 أفضل بداية'};
 const run=async q=>{const {data,error}=await q;if(error)alert('ما زبطت: '+error.message);return data};
 const upload=async(uid,file)=>{const path=uid+'/'+Date.now();if(await run(db.storage.from('media').upload(path,file)))return db.storage.from('media').getPublicUrl(path).data.publicUrl};
 
-function Post({p}){const m=p.url.match(/(activity|share|ugcPost)[-:](\d{10,})/);
- return <div>{p.shot?<img className="shot" src={p.shot} alt={'بوست اليوم '+p.day}/>:m&&<iframe loading="lazy" title={'يوم '+p.day} src={`https://www.linkedin.com/embed/feed/update/urn:li:${m[1]}:${m[2]}`}/>}
- <a href={p.url} target="_blank" rel="noreferrer">افتح البوست على لينكد إن</a></div>}
+const Av=({p,big})=>{const c='av'+(big?' big':'');return <span className="ring">{p?.avatar?<img className={c} src={p.avatar} alt=""/>:<span className={c}>{p?.name?.[0]||'؟'}</span>}</span>};
+const Links=({p})=><div className="row">{p.linkedin&&<a href={p.linkedin} target="_blank" rel="noreferrer">لينكد إن</a>}
+ {p.instagram&&<a href={'https://instagram.com/'+encodeURIComponent(p.instagram.replace('@',''))} target="_blank" rel="noreferrer">إنستغرام</a>}</div>;
 
-function Mine({uid,me,posts,reload}){
+function Card({x,p,onPerson,children}){const m=x.url.match(/(activity|share|ugcPost)[-:](\d{10,})/);
+ return <article className="card"><div className="row pad" onClick={()=>onPerson(p.id)} style={{cursor:'pointer'}}><Av p={p}/><div><b>{p.name}</b><div>اليوم {x.day}</div></div></div>
+ {x.shot?<img className="shot" src={x.shot} alt={'بوست '+p.name}/>:m&&<iframe loading="lazy" title={'بوست '+p.name} src={`https://www.linkedin.com/embed/feed/update/urn:li:${m[1]}:${m[2]}`}/>}
+ <div className="pad"><a href={x.url} target="_blank" rel="noreferrer">افتح على لينكد إن</a>{children}</div></article>}
+
+function ProfileForm({uid,me,done}){
  const [f,setF]=useState(me||{name:'',bio:'',linkedin:'',instagram:'',avatar:null});
  const field=(k,l)=><input placeholder={l} aria-label={l} value={f[k]||''} onChange={e=>setF({...f,[k]:e.target.value})}/>;
  const save=async e=>{e.preventDefault();if(!f.name.trim())return alert('اكتب اسمك');
-  if(await run(db.from('profiles').upsert({...f,id:uid,linkedin:f.linkedin||null}).select())){alert('انحفظ ملفك');reload()}};
- const add=async e=>{e.preventDefault();const el=e.target;const file=el.shot.files[0];
-  const shot=file?await upload(uid,file):posts.find(p=>p.day==el.day.value)?.shot;
-  if(await run(db.from('posts').upsert({user_id:uid,day:+el.day.value,url:el.url.value.trim(),shot},{onConflict:'user_id,day'}).select())){el.reset();reload()}};
- return <><section><h2>ملفي</h2><form onSubmit={save}>
-  {f.avatar&&<img className="av" src={f.avatar} alt=""/>}
-  <label>صورتك <input type="file" accept="image/*" onChange={async e=>{const u=await upload(uid,e.target.files[0]);u&&setF(x=>({...x,avatar:u}))}}/></label>
-  {field('name','الاسم')}{field('bio','نبذة صغيرة')}{field('linkedin','رابط حساب لينكد إن (https://...)')}{field('instagram','اسم حساب إنستغرام')}
-  <button>احفظ ملفي</button></form></section>
- {me&&<section><h2>بوستاتي ({posts.length} من 12)</h2>
-  <form onSubmit={add}><input name="day" type="number" min="1" max="12" placeholder="رقم اليوم" required/>
-  <input name="url" type="url" placeholder="رابط البوست الكامل" required/>
-  <label>سكرين شوت (اختياري) <input name="shot" type="file" accept="image/*"/></label><button>أضف البوست</button></form>
-  {posts.map(p=><details key={p.id}><summary>يوم {p.day}</summary><Post p={p}/>
-   <button onClick={async()=>{await run(db.from('posts').delete().eq('id',p.id));reload()}}>احذف البوست</button></details>)}</section>}</>}
+  if(await run(db.from('profiles').upsert({...f,id:uid,linkedin:f.linkedin||null}).select()))done()};
+ return <form className="card pad" onSubmit={save} style={{textAlign:'center'}}>
+  <label style={{cursor:'pointer'}}><Av p={f} big/><div>اختار صورتك</div>
+  <input type="file" accept="image/*" hidden onChange={async e=>{const file=e.target.files[0];if(!file)return;const u=await upload(uid,file);u&&setF(o=>({...o,avatar:u}))}}/></label>
+  {field('name','اسمك')}{field('bio','نبذة صغيرة عنك')}{field('linkedin','رابط حسابك على لينكد إن (https://...)')}{field('instagram','اسم حسابك على إنستغرام')}
+  <button className="cta">احفظ</button></form>}
 
-function Person({p,children}){return <><h3>{p.avatar&&<img className="av" src={p.avatar} alt=""/>} {p.name}</h3><div>{p.bio}</div>
- {p.linkedin&&<a href={p.linkedin} target="_blank" rel="noreferrer">لينكد إن </a>}
- {p.instagram&&<a href={'https://instagram.com/'+encodeURIComponent(p.instagram.replace('@',''))} target="_blank" rel="noreferrer">إنستغرام</a>}{children}</>}
+function AddPost({uid,mine,done}){
+ const [busy,setBusy]=useState(false);
+ const free=[...Array(12)].map((_,i)=>i+1).find(n=>!mine.some(p=>p.day===n));
+ const add=async e=>{e.preventDefault();const {url,shot}=e.target.elements;setBusy(true);
+  const file=shot.files[0],img=file?await upload(uid,file):null;
+  if((!file||img)&&await run(db.from('posts').insert({user_id:uid,day:free,url:url.value.trim(),shot:img}).select()))done();else setBusy(false)};
+ if(!free)return <div className="card pad">نشرت الـ 12 كلهن، برافو! 🎉</div>;
+ return <form className="card pad" onSubmit={add}><h2>منشور جديد (اليوم {free})</h2>
+  <input name="url" type="url" placeholder="الصق رابط البوست" required/>
+  <label>سكرين شوت (إذا بدك)<input name="shot" type="file" accept="image/*"/></label>
+  <button className="cta" disabled={busy}>{busy?'عم ننشر...':'انشر'}</button></form>}
 
 function Results({people,posts,res}){
  useEffect(()=>{let i=0;const t=setInterval(()=>{confetti({particleCount:120,spread:90,origin:{x:Math.random(),y:.6},disableForReducedMotion:true});if(++i>8)clearInterval(t)},500);return()=>clearInterval(t)},[]);
  const total=id=>res.filter(r=>r.owner===id).reduce((s,r)=>s+r.n,0);
  const rank=[...people].sort((a,b)=>total(b.id)-total(a.id));
- const spot=(i,h,c,l)=>rank[i]&&<div style={{background:c,minHeight:h}}><h2>{l}</h2><Person p={rank[i]}/><b>{total(rank[i].id)} صوت</b></div>;
- return <><h2>النتائج</h2><div className="podium">{spot(1,280,'#D5DCE3','الفضي')}{spot(0,340,'#FFC83D','الذهبي')}{spot(2,240,'#E3A572','البرونزي')}</div>
- <section><ol start="4">{rank.slice(3).map(p=><li key={p.id}>{p.name}: {total(p.id)}</li>)}</ol></section>
- <section><h2>الألقاب</h2>{Object.entries(CATS).map(([k,l])=>{const l2=res.filter(r=>r.category===k),max=Math.max(0,...l2.map(r=>r.n));
-  return <div key={k}><h3>{l}</h3>{l2.filter(r=>r.n===max).map(r=>{const p=posts.find(x=>x.id===r.post_id);return <div key={r.owner+r.post_id}>{people.find(x=>x.id===r.owner)?.name}{p&&<> (<a href={p.url} target="_blank" rel="noreferrer">البوست</a>)</>}</div>})}</div>})}
-  <h3>لقب الالتزام</h3>{people.filter(p=>posts.filter(x=>x.user_id===p.id).length===12).map(p=>p.name).join('، ')}</section></>}
+ const spot=(i,h,c,l)=>rank[i]&&<div style={{background:c,minHeight:h}}><h3>{l}</h3><Av p={rank[i]} big={i===0}/><h3>{rank[i].name}</h3><div>{total(rank[i].id)} صوت</div><Links p={rank[i]}/></div>;
+ return <><h2>النتائج</h2><div className="podium">{spot(1,230,'#D5DCE3','🥈 الفضي')}{spot(0,290,'#FFC83D','🥇 الذهبي')}{spot(2,200,'#E3A572','🥉 البرونزي')}</div>
+ <ol start="4" className="card">{rank.slice(3).map(p=><li key={p.id}>{p.name}: {total(p.id)} صوت</li>)}</ol>
+ <div className="card pad">{Object.entries({...CATS,avatar:'📸 أفضل صورة عرض'}).map(([k,l])=>{const a=res.filter(r=>r.category===k),max=Math.max(0,...a.map(r=>r.n));
+  return <div key={k}><h3>{l}</h3>{a.filter(r=>r.n===max).map(r=>{const x=posts.find(q=>q.id===r.post_id);return <div key={r.owner+r.post_id}>{people.find(q=>q.id===r.owner)?.name} {x&&<a href={x.url} target="_blank" rel="noreferrer">البوست</a>}</div>})}</div>})}
+  <h3>🔥 لقب الالتزام</h3>{people.filter(p=>posts.filter(x=>x.user_id===p.id).length===12).map(p=>p.name).join('، ')}</div></>}
 
 function App(){
- const [user,setUser]=useState(null),[d,setD]=useState(null),[now,setNow]=useState(Date.now());
+ const [user,setUser]=useState(undefined),[d,setD]=useState(null),[now,setNow]=useState(Date.now());
+ const [page,setPage]=useState('home'),[who,setWho]=useState(null),[skip,setSkip]=useState(false);
  const load=async()=>{const [s,people,posts,votes,res,admin]=await Promise.all([
-  run(db.from('settings').select().single()),run(db.from('profiles').select()),run(db.from('posts').select().order('day')),
+  run(db.from('settings').select().single()),run(db.from('profiles').select()),run(db.from('posts').select().order('day',{ascending:false})),
   run(db.from('votes').select()),run(db.rpc('results')),run(db.rpc('is_admin'))]);
-  s&&setD({s,people,posts,votes,res:res||[],admin})};
- useEffect(()=>{if(!db)return;const {data}=db.auth.onAuthStateChange((_,x)=>setUser(x?.user||null));const t=setInterval(()=>setNow(Date.now()),1000);return()=>{data.subscription.unsubscribe();clearInterval(t)}},[]);
+  s&&setD({s,people:people||[],posts:posts||[],votes:votes||[],res:res||[],admin})};
+ useEffect(()=>{const {data}=db.auth.onAuthStateChange((_,x)=>setUser(x?.user||null));const t=setInterval(()=>setNow(Date.now()),1000);return()=>{data.subscription.unsubscribe();clearInterval(t)}},[]);
  const from=d&&Date.parse(d.s.vote_from),until=d&&Date.parse(d.s.vote_until);
- const phase=!d?0:now<from?'edit':now<until?'vote':'done';
- useEffect(()=>{db&&load()},[user?.id,phase]);
+ const phase=!d?null:now<from?'edit':now<until?'vote':'done';
+ useEffect(()=>{load()},[user?.id,phase]);
+ if(!d||user===undefined)return <div className="login"><img src="mascot.png" alt=""/>عم نحمّل...</div>;
+ if(!user&&phase!=='done')return <div className="login"><img src="logo-white.png" alt="شغوف"/><h1>linkshagouf</h1><div>12 يوم، 12 منشور، ومنشجع بعض</div>
+  <button className="cta" onClick={()=>db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}})}>ادخل بحساب Google</button></div>;
+ const me=d.people.find(p=>p.id===user?.id),mine=d.posts.filter(p=>p.user_id===user?.id);
+ const go=(p,id=null)=>{setPage(p);setWho(id);window.scrollTo(0,0);load()};
+ const left=t=>{const s=Math.max(0,Math.floor((t-now)/1000));return `${Math.floor(s/86400)} يوم و ${Math.floor(s/3600)%24}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
  const vote=async(category,owner,post_id)=>{const old=d.votes.find(v=>v.category===category);
   if(old)await run(db.from('votes').delete().match({voter:user.id,category}));
   if(!old||old.owner!==owner||old.post_id!==post_id)await run(db.from('votes').insert({voter:user.id,category,owner,post_id}));load()};
- const btn=(k,owner,post_id=null)=><button key={k} aria-pressed={d.votes.some(v=>v.category===k&&v.owner===owner&&v.post_id===post_id)}
-  className={d.votes.some(v=>v.category===k&&v.owner===owner&&v.post_id===post_id)?'on':''} onClick={()=>vote(k,owner,post_id)}>{CATS[k]}</button>;
- const left=t=>{const s=Math.max(0,Math.floor((t-now)/1000));return `${Math.floor(s/86400)} يوم ${Math.floor(s/3600)%24} ساعة ${Math.floor(s/60)%60} دقيقة ${s%60} ثانية`};
- return <><header><img src="logo-white.png" alt="شغوف"/><h1>linkshagouf</h1>
-  {phase==='edit'&&<div>التصويت بيفتح بعد {left(from)}</div>}{phase==='vote'&&<div>النتائج بعد {left(until)}</div>}</header><main>
- {!db?<section>الموقع لسا ما انربط بقاعدة البيانات. عبّي ملف config.js.</section>:<>
-  {!user?<button onClick={()=>db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}})}>ادخل بحساب Google</button>
-   :<button onClick={()=>db.auth.signOut()}>تسجيل خروج</button>}
-  {d&&phase==='edit'&&user&&<Mine key={user.id+!!d.people.find(p=>p.id===user.id)} uid={user.id} me={d.people.find(p=>p.id===user.id)} posts={d.posts.filter(p=>p.user_id===user.id)} reload={load}/>}
-  {phase==='done'&&<Results {...d}/>}
-  {phase==='vote'&&!user&&<section>ادخل بحسابك لتصوّت.</section>}
-  {d?.admin&&<section><h2>لوحة سنا</h2>{d.people.map(p=><div key={p.id}>{p.name}: {d.posts.filter(x=>x.user_id===p.id).length} بوست، {d.res.filter(r=>r.owner===p.id).reduce((s,r)=>s+r.n,0)} صوت
-    <button onClick={async()=>{if(confirm('تحذف '+p.name+'؟')){await run(db.from('profiles').delete().eq('id',p.id));load()}}}>احذف</button></div>)}</section>}
-  {d&&phase!=='done'&&d.people.map(p=><section key={p.id}><Person p={p}>
-    {phase==='vote'&&user&&user.id!==p.id&&<div>{btn('avatar',p.id)}</div>}</Person>
-    {d.posts.filter(x=>x.user_id===p.id).map(x=><details key={x.id}><summary>بوست اليوم {x.day}</summary><Post p={x}/>
-     {phase==='vote'&&user&&user.id!==p.id&&['post','idea','heart','hook'].map(k=>btn(k,p.id,x.id))}</details>)}</section>)}
- </>}<img src="mascot.png" alt="" width="90"/></main></>}
+ const btn=(k,l,owner,post_id=null)=>{const on=d.votes.some(v=>v.category===k&&v.owner===owner&&v.post_id===post_id);
+  return <button key={k} className={on?'on':''} aria-pressed={on} onClick={()=>vote(k,owner,post_id)}>{l}</button>};
+ const setup=user&&!me&&phase==='edit'&&!skip;
+ const person=page==='mine'?me:d.people.find(p=>p.id===who);
+ const list=page==='mine'?mine:who?d.posts.filter(p=>p.user_id===who):d.posts;
+ return <><header><div className="bar"><span className="brand">شغوف</span>
+  {user&&!setup&&<><button className={page==='home'&&!who?'on':''} onClick={()=>go('home')}>الرئيسية</button>
+  {me&&<button className={page==='mine'?'on':''} onClick={()=>go('mine')}>منشوراتي</button>}
+  {me&&phase==='edit'&&<button className="cta" onClick={()=>go('add')}>+ أضف</button>}
+  <button aria-label="ملفي" style={{background:'none',padding:0}} onClick={()=>go('profile')}><Av p={me}/></button></>}</div></header><main>
+ {phase!=='done'&&<div style={{textAlign:'center'}}>{phase==='edit'?'التصويت بيفتح بعد '+left(from):'التصويت مفتوح، النتائج بعد '+left(until)}</div>}
+ {setup?<><h2>أهلاً! عرّفنا عليك</h2><ProfileForm uid={user.id} done={()=>go('home')}/><button onClick={()=>setSkip(true)}>تخطي، جاية أتفرج وصوّت بس</button></>
+ :page==='profile'?<>{phase==='edit'?<ProfileForm uid={user.id} me={me} done={()=>go('home')}/>:<div className="card pad">التعديل مسكّر.</div>}<button onClick={()=>db.auth.signOut()}>تسجيل خروج</button></>
+ :page==='add'&&phase==='edit'?<AddPost uid={user.id} mine={mine} done={()=>go('home')}/>
+ :phase==='done'&&page==='home'&&!who?<Results {...d}/>
+ :<>{page==='home'&&!who&&<div className="stories">{d.people.map(p=><button key={p.id} onClick={()=>go('home',p.id)}><Av p={p}/><div>{p.name}</div></button>)}</div>}
+  {person&&<div className="card pad"><div className="row"><Av p={person} big/><div><h2>{person.name}</h2>{list.length} من 12 منشور</div></div><div>{person.bio}</div><Links p={person}/>
+   {phase==='vote'&&user&&person.id!==user.id&&btn('avatar','📸 أفضل صورة عرض',person.id)}</div>}
+  {!list.length&&<div className="card pad" style={{textAlign:'center'}}><img src="mascot.png" alt="" width="90"/><div>ما في منشورات لسا.</div></div>}
+  {list.map(x=>{const p=d.people.find(q=>q.id===x.user_id);return p&&<Card key={x.id} x={x} p={p} onPerson={id=>go('home',id)}>
+   {phase==='vote'&&user&&user.id!==p.id&&<div className="row">{Object.entries(CATS).map(([k,l])=>btn(k,l,p.id,x.id))}</div>}
+   {(d.admin||(user?.id===p.id&&phase==='edit'))&&<div><button onClick={async()=>{if(confirm('تحذف المنشور؟')){await run(db.from('posts').delete().eq('id',x.id));load()}}}>احذف</button></div>}</Card>})}
+  {d.admin&&page==='home'&&!who&&<div className="card pad"><h3>لوحة سنا</h3>{d.people.map(p=><div key={p.id}>{p.name}: {d.posts.filter(x=>x.user_id===p.id).length} منشور، {d.res.filter(r=>r.owner===p.id).reduce((s,r)=>s+r.n,0)} صوت</div>)}</div>}</>}
+ </main></>}
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 </script></body></html>
