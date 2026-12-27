@@ -121,6 +121,7 @@ function App(){
    {phase==='vote'&&user&&user.id!==p.id&&<div className="row">{Object.entries(CATS).map(([k,l])=>btn(k,l,p.id,x.id))}</div>}
    {(d.admin||(user?.id===p.id&&phase==='edit'))&&<div><button onClick={async()=>{if(confirm('تحذف المنشور؟')){await run(db.from('posts').delete().eq('id',x.id));load()}}}>احذف</button></div>}</Card>})}
   {d.admin&&page==='home'&&!who&&<div className="card pad"><h3>لوحة سنا</h3>{d.people.map(p=><div key={p.id}>{p.name}: {d.posts.filter(x=>x.user_id===p.id).length} منشور، {d.res.filter(r=>r.owner===p.id).reduce((s,r)=>s+r.n,0)} صوت</div>)}</div>}</>}
+ <footer style={{textAlign:'center',marginTop:30,fontSize:13}}>© 2026 شغوف، جميع الحقوق محفوظة<br/>تطوير <bdi>nova.x28</bdi></footer>
  </main></>}
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 </script></body></html>
